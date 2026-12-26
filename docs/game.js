@@ -5,14 +5,14 @@ const n=x=>fmt.format(Math.floor(x+1e-8));
 const d=x=>dec.format(x);
 const key='vincere-la-guerra.v1';
 const stages=[
-{title:'La prima battaglia',zones:['Il tuo bagno','Casa della nonna','Il bar sotto casa','Il condominio'],codes:['TU','NO','BA','CO'],grid:['TU NO','BA CO'],story:'Tutto comincia da un bagno occupato.',art:String.raw`    _______
+{title:'La guerra di quartiere',zones:['Il tuo bagno','Casa della nonna','Il bar sotto casa','L’isolato e dintorni'],codes:['TU','NO','BA','CO'],grid:['TU NO','BA CO'],story:'Tutto comincia da un bagno occupato.',art:String.raw`    _______
    |       |
    |   o   |
    |_______|
       \___)
        | |
        |_|`},
-{title:'La guerra di quartiere',zones:['Centro storico','La stazione','L’università','La periferia'],codes:['CE','ST','UN','PE'],grid:['   PE PE PE','PE CE CE ST','PE CE UN ST','   PE PE UN'],story:'Il quartiere non basta più. La città chiama. Rispondi seduto.',art:String.raw`       _           __
+{title:'La guerra in città',zones:['Centro storico','La stazione','L’università','La periferia'],codes:['CE','ST','UN','PE'],grid:['   PE PE PE','PE CE CE ST','PE CE UN ST','   PE PE UN'],story:'Il quartiere è conquistato. La città intera chiama. Rispondi seduto.',art:String.raw`       _           __
   ____| |__      _|  |_
  | []  []  |    | []  |
  | []  []  |____| []  |
@@ -82,71 +82,90 @@ const upgrades=[
  ['Fibre strategiche','biologia','Il 13% delle nuove conquiste può intasarsi; ogni WC intasato produce Gloria finché qualcuno lo libera.',false],
  ['Recluta un amico','esercito','+0,65 WC/s. Lavora anche in tua assenza.',true],
  ['Bicicletta tattica','logistica','Raddoppia le conquiste di ogni spedizione manuale.',false],
- ['Gruppo WhatsApp','esercito','+3,5 WC/s. «Ragazzi, chi occupa il bar?»',true],
- ['Influencer intestinale','esercito','+18 WC/s. La pagina raggiunge il Nord Italia.',true],
+ ['Gruppo WhatsApp','esercito','+4,5 WC/s. «Ragazzi, chi occupa il bar?»',true],
+ ['Influencer intestinale','esercito','+45 WC/s. La pagina mobilita tutta la città.',true],
  ['Intestino d’acciaio','biologia','Più intasamenti (+12 punti percentuali) e durata media da 65 a 170 secondi.',false],
- ['Franchising Autogrill','esercito','+100 WC/s. Distributori di caffè e bagni ad alta capacità.',true],
+ ['Franchising Autogrill','esercito','+650 WC/s. Distributori di caffè e bagni ad alta capacità.',true],
  ['Laboratorio del colon','biologia','+35% produzione automatica, +50% manuale e più intasamenti.',false],
- ['Brigata internazionale','esercito','+650 WC/s. Non esistono confini per il nostro esercito.',true],
+ ['Brigata nazionale','esercito','+10.000 WC/s. Non esistono confini per il nostro esercito.',true],
  ['Passaporto idraulico','logistica','+70% produzione automatica. Abolisce i tempi di viaggio.',false],
- ['Compagnia aerea del WC','esercito','+4.500 WC/s. Le turbolenze sono comprese nel prezzo.',true],
+ ['Compagnia aerea del WC','esercito','+160.000 WC/s. Le turbolenze sono comprese nel prezzo.',true],
  ['Digestione globale','biologia','+30% produzione automatica, +60% manuale, +13 punti percentuali di intasamenti.',false],
- ['Reggimento dei dannati','esercito','+28.000 WC/s. Qui non serve più il riposo.',true],
+ ['Reggimento dei dannati','esercito','+2.500.000 WC/s. Qui non serve più il riposo.',true],
  ['Fondazione del Rotolo','merito','+0,7 Merito/s. Distribuisce carta igienica ai bisognosi.',true],
- ['Coro dei cherubini','esercito','+210.000 WC/s. Le voci salgono, il resto scende.',true],
+ ['Coro dei cherubini','esercito','+12.000.000 WC/s. Le voci salgono, il resto scende.',true],
  ['Miracolo intestinale','biologia','+60% produzione automatica, +100% manuale, +13 punti percentuali di intasamenti.',false],
- ['Sonda aliena','esercito','+1.400.000 WC/s. Alla ricerca di vita e servizi igienici.',true],
- ['Civiltà alleata','esercito','+4.200.000 WC/s. Il trattato è stato firmato in bagno.',true]
+ ['Sonda aliena','esercito','+85.000.000 WC/s. Alla ricerca di vita e servizi igienici.',true],
+ ['Civiltà alleata','esercito','+250.000.000 WC/s. Il trattato è stato firmato in bagno.',true]
 ];
-const groups={biologia:'Ricerca biologica',esercito:'Reclutamento e automazione',logistica:'Mobilità e logistica',merito:'Buone azioni'};
-let g, log=[], seen={}, tab='front', mapSelected=0, followMap=true,lastStage=-1,lastTime=Date.now(),lastSave=0,lastRendered=0,restoring=false,storageOK=true;
+const groups={esercito:'Reclutamento e automazione',biologia:'Ricerca biologica',logistica:'Mobilità e logistica',merito:'Buone azioni'};
+let g, log=[], seen={}, tab='upgrades', mapSelected=0, followMap=true,lastStage=-1,lastTime=Date.now(),lastSave=0,lastRendered=0,restoring=false,storageOK=true;
 const info=i=>g.g_info(i);
 const state=()=>({stage:info(0),target:info(1),total:info(2),gloria:info(3),clogs:info(4),merit:info(5),manual:info(6),seconds:info(7),ended:!!info(9),rate:info(10),power:info(11),complete:!!info(12),progress:info(13),cap:info(14),clogChance:info(15),meritRate:info(17)});
-function addLog(text,announce=true){
+function addLog(text){
  log.unshift({text,at:Math.floor(info(2))});log=log.slice(0,40);
- if(announce){$('report').textContent=text;$('report').hidden=false;}
  renderLog();
 }
 function renderLog(){
- $('logs').replaceChildren(...log.map(entry=>{const li=document.createElement('li');li.textContent=entry.text+' ('+n(entry.at)+' WC)';return li;}));
+ $('logs').replaceChildren(...log.map(entry=>{const li=document.createElement('li');li.textContent=entry.text;const small=document.createElement('span');small.className='log-count';small.textContent=n(entry.at)+' WC';li.append(small);return li;}));
 }
 function event(id,text){if(!seen[id]){seen[id]=true;addLog(text);}}
 function events(s){
  if(s.total>=1)event('first','Il primo WC è tuo. Una vittoria piccola, ma solida.');
- if(s.total>=3)event('gloria','La notizia circola. Hai ottenuto la tua prima Gloria.');
- if(s.total>=6)event('fibre','Il barista ha un segreto: non è solo questione di fortuna, ma anche di fibre.');
- if(s.total>=10)event('friend','Un amico ti scrive: «Bro, posso partecipare anch’io?»');
- for(let i=1;i<=s.stage;i++)event('stage'+i,stages[i].story);
- if(g.g_count(1)>0)event('clog','Un WC si è intasato. I testimoni parlano di una vittoria storica.');
+ if(s.total>=5)event('gloria','La notizia circola. Hai ottenuto la tua prima Gloria.');
+ if(s.total>=12)event('friend','Un amico ti scrive: «Bro, posso partecipare anch’io?»');
+ if(g.g_unlocked(0))event('research','Dopo tante battaglie, il barista propone un esperimento. Nasce la ricerca biologica.');
+ if(g.g_unlocked(1))event('fibre','Il barista ha un segreto: non è solo questione di fortuna, ma anche di fibre.');
+ if(g.g_unlocked(4))event('whatsapp','Il gruppo WhatsApp è nato. La guerra si organizza.');
+ if(g.g_unlocked(3))event('mobility','Il quartiere è grande. È ora di procurarsi un mezzo di trasporto.');
+ for(let i=0;i<=s.stage;i++){
+   for(let j=0;j<stages[i].zones.length;j++){
+    if(i===0&&j===0)continue;
+    if(g.g_zone(i,j)>=g.g_zone_cap(i,j))event('zone'+i+':'+j,stages[i].zones[j]+': tutti i WC conquistati.');
+   }
+   if(i>0)event('stage'+i,stages[i].story);
+ }
+ if(s.clogs>=1&&g.g_count(1)>0)event('clog','Un WC si è intasato. I testimoni parlano di una vittoria storica.');
  if(s.stage===6&&s.complete)event('purg','L’Inferno è conquistato. Le anime rimaste si chiedono se ci sia un altro posto dove andare.');
  if(s.stage===7&&s.complete)event('signal','Il Paradiso è tuo. Da qualche parte, oltre le stelle, un gabinetto risponde al nostro segnale.');
  if(s.stage===8&&s.complete)event('endDoor','Hai conquistato ogni bagno conosciuto. Resta una sola porta, senza insegna.');
  if(s.ended)event('ending','L’ultimo sciacquone risuona nell’eternità. Hai vinto la guerra.');
 }
 function snapshot(){
- return {v:1,t:Date.now(),state:Array.from({length:g.g_save_len()},(_,i)=>g.g_save(i)),log,seen,tab,mapSelected,followMap};
+ return {v:2,t:Date.now(),state:Array.from({length:g.g_save_len()},(_,i)=>g.g_save(i)),log,seen,tab,mapSelected,followMap};
 }
-function valid(saved){return saved?.v===1&&Array.isArray(saved.state)&&saved.state.length===g.g_save_len()&&saved.state.every(x=>Number.isFinite(x)&&x>=0)&&Number.isFinite(saved.t)&&saved.state[0]<=8;}
+function valid(saved){return (saved?.v===1||saved?.v===2)&&Array.isArray(saved.state)&&saved.state.length===g.g_save_len()&&saved.state.every(x=>Number.isFinite(x)&&x>=0)&&Number.isFinite(saved.t)&&saved.state[0]<=8;}
 function applySave(saved,offline){
  if(!valid(saved))throw new Error('Salvataggio non valido.');
  g.g_reset();
  saved.state.forEach((v,i)=>g.g_load(i,v));
  log=Array.isArray(saved.log)?saved.log.filter(x=>typeof x?.text==='string'&&Number.isFinite(x.at)).slice(0,40):[];
  seen=saved.seen&&typeof saved.seen==='object'?saved.seen:{};
- tab=['front','upgrades','map','journal'].includes(saved.tab)?saved.tab:'front';
+ tab=['upgrades','map'].includes(saved.tab)?saved.tab:'upgrades';
  mapSelected=Math.min(info(0),Math.max(0,Number(saved.mapSelected)||0));
  followMap=saved.followMap!==false;
+ if(saved.v===1){
+  g.g_migrate();
+  for(let i=0;i<info(0);i++)for(let j=0;j<stages[i].zones.length;j++)seen['zone'+i+':'+j]=true;
+  addLog('L’atlante è stato aggiornato (v0.2). I WC già conquistati restano tuoi; i fronti aperti sono ora molto più grandi.');
+ }
  if(offline){let elapsed=Math.max(0,Math.min(86400,(Date.now()-saved.t)/1000));let before=info(2),beforeGloria=info(3);if(elapsed>0)g.g_tick(elapsed);if(elapsed>=15&&info(2)>before){$('offline').textContent='Mentre eri via: +'+n(info(2)-before)+' WC conquistati e '+n(Math.max(0,info(3)-beforeGloria))+' Gloria.';$('offline').hidden=false;}}
- if(log.length){$('report').textContent=log[0].text;$('report').hidden=false;}
- renderLog();lastTime=Date.now();lastStage=-1;
+
+ renderLog();lastTime=Date.now();lastStage=-1;builtMap=-1;builtOptions=-1;
 }
 function save(){try{localStorage.setItem(key,JSON.stringify(snapshot()));storageOK=true;$('saveStatus').textContent='Salvataggio automatico';}catch{storageOK=false;$('saveStatus').textContent='Salvataggio locale non disponibile: usa Esporta.';}lastSave=Date.now();}
 function tick(){if(!g)return;const now=Date.now();const dt=Math.max(0,(now-lastTime)/1000);lastTime=now;if(dt>0)g.g_tick(dt);render();if(now-lastSave>=2500)save();}
-function action(id){tick();if(!g.g_act(id))return;const s=state();if(id===1)addLog('Hai regalato un rotolo al prossimo. +12 Merito.');if(id===2)addLog('Le porte si aprono. Il custode ti consegna le chiavi del primo WC celeste.');if(id===3)addLog('La prima astronave con doppio bagno è decollata.');if(id===0&&s.total<3)$('report').hidden=false;events(s);render();save();}
+function action(id){tick();if(!g.g_act(id))return;const s=state();if(id===1)addLog('Hai regalato un rotolo al prossimo. +12 Merito.');if(id===2)addLog('Le porte si aprono. Il custode ti consegna le chiavi del primo WC celeste.');if(id===3)addLog('La prima astronave con doppio bagno è decollata.');events(s);render();save();}
+function mapUnlocked(s){return s.stage>=1||s.total>=350;}
+function workspaceUnlocked(s){return s.stage>=1||upgrades.some((_,i)=>g.g_unlocked(i));}
 function selectTab(name){
- tab=name;const s=state();if(s.stage===0)tab='front';
+ const s=state();tab=name==='map'&&mapUnlocked(s)?'map':'upgrades';
+ const showWorkspace=workspaceUnlocked(s);
+ $('workspace').hidden=!showWorkspace;
+ $('nav').hidden=!mapUnlocked(s);
  for(const b of document.querySelectorAll('#nav button')){const active=b.dataset.tab===tab;b.classList.toggle('active',active);if(active)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current');}
- $('front').hidden=tab!=='front';$('upgrades').hidden=s.stage===0?s.total<3:tab!=='upgrades';$('map').hidden=tab!=='map';$('journal').hidden=tab!=='journal';if(tab==='map')renderMap(s,true);if(tab==='journal')renderLog();
+ $('upgrades').hidden=!showWorkspace||tab!=='upgrades';$('map').hidden=!showWorkspace||tab!=='map';
+ if(tab==='map')renderMap(s,true);
 }
 function makeUpgrades(){
  for(const [id,title] of Object.entries(groups)){
@@ -174,11 +193,10 @@ function renderUpgrades(s){
  if(repeat){const b=$('u-max-'+i);b.hidden=s.stage<2||count>=max;b.disabled=$('u-buy-'+i).disabled;}
  });
  for(const key of Object.keys(groups))$('group-'+key).hidden=!groupVisible[key];
- $('upgradeIntro').hidden=s.stage===0;
- $('upgradeHeading').hidden=s.stage===0;
+ $('upgradeHeading').hidden=mapUnlocked(s);
 }
 function bar(p,len=15){let filled=Math.max(0,Math.min(len,Math.floor(p*len+1e-9)));return '['+'#'.repeat(filled)+'.'.repeat(len-filled)+']';}
-function zoneStatus(stage,i){const cur=g.g_zone(stage,i),cap=g.g_zone_cap(stage,i);return cur>=cap?'won':cur>0?'activeZone':'unstarted';}
+function zoneStatus(stage,i){const cur=g.g_zone(stage,i),cap=g.g_zone_cap(stage,i);return stage<info(0)||cur>=cap?'won':cur>0?'activeZone':'unstarted';}
 let builtMap=-1,builtOptions=-1;
 function renderMap(s,force=false){
  if($('map').hidden&&!force)return;
@@ -190,50 +208,58 @@ function renderMap(s,force=false){
   builtMap=mapSelected;
   $('asciiMap').replaceChildren();
   st.grid.forEach((line,j)=>{if(j)$('asciiMap').append(document.createTextNode('\n'));const pieces=line.match(/([A-Z]{2}|[^A-Z]+)/g)||[];pieces.forEach(tok=>{const i=st.codes.indexOf(tok);if(i<0){$('asciiMap').append(document.createTextNode(tok));return;}const span=document.createElement('span');span.className='token';span.dataset.zone=i;span.title=st.zones[i];span.textContent=tok;$('asciiMap').append(span);});});
-  $('zoneList').replaceChildren(...st.zones.map((name,i)=>{const b=document.createElement('button');b.type='button';b.className='zone';b.dataset.zone=i;const label=document.createElement('strong');label.textContent=st.codes[i]+' · '+name;const detail=document.createElement('span');detail.className='zoneBar';b.append(label,detail);b.addEventListener('click',()=>{if(g.g_select(i)){addLog('Nuova destinazione: '+st.zones[i]+'.');render();save();}});return b;}));
+  $('zoneList').replaceChildren(...st.zones.map((name,i)=>{const b=document.createElement('button');b.type='button';b.className='zone';b.dataset.zone=i;const label=document.createElement('strong');label.textContent=st.codes[i]+' · '+name;const detail=document.createElement('span');detail.className='zoneBar';const speed=document.createElement('span');speed.className='zoneRate quiet';speed.hidden=true;b.append(label,detail,speed);b.addEventListener('click',()=>{if(g.g_select(i)){addLog('Nuova destinazione: '+st.zones[i]+'.');render();save();}});return b;}));
  }
  for(const span of $('asciiMap').querySelectorAll('[data-zone]'))span.className='token '+zoneStatus(mapSelected,Number(span.dataset.zone));
- for(const b of $('zoneList').querySelectorAll('.zone')){const i=Number(b.dataset.zone),cur=g.g_zone(mapSelected,i),cap=g.g_zone_cap(mapSelected,i),complete=cur>=cap;
+ for(const b of $('zoneList').querySelectorAll('.zone')){const i=Number(b.dataset.zone),cur=g.g_zone(mapSelected,i),cap=g.g_zone_cap(mapSelected,i),historic=mapSelected<s.stage&&cur<cap,complete=historic||cur>=cap;
   b.classList.toggle('complete',complete);b.classList.toggle('selected',mapSelected===s.stage&&s.target===i&&!complete);b.disabled=s.ended||complete||mapSelected!==s.stage;
-  b.querySelector('.zoneBar').textContent=bar(cur/cap,10)+' '+n(cur)+' / '+n(cap);
+  b.querySelector('.zoneBar').textContent=historic?'Conquistato nella v0.1 · '+n(cur)+' WC':bar(cur/cap,10)+' '+n(Math.min(cur,cap))+' / '+n(cap);const assigned=g.g_zone_rate(mapSelected,i);const speed=b.querySelector('.zoneRate');speed.hidden=assigned<=0;speed.textContent=assigned>0?'+'+d(assigned)+' WC/s automatici':'';
  }
- $('mapHint').hidden=mapSelected!==s.stage||s.complete;
+ $('mapHint').hidden=mapSelected!==s.stage||s.complete;$('mapHint').textContent=s.stage>=2?'Scegli una destinazione per le spedizioni manuali. Gli alleati lavorano su tutti i territori aperti.':'Seleziona un territorio libero per cambiare destinazione.';
 }
 function render(){
  if(!g)return;const s=state();events(s);
  $('total').textContent=n(s.total);
- $('stats').hidden=s.total<3;
- $('gloriaRow').hidden=s.total<3;$('gloria').textContent=n(s.gloria);$('income').textContent=s.rate>0?'  (+'+d(s.rate)+'/s dalle conquiste)':'';
+ $('stats').hidden=s.total<5;
+ $('gloriaRow').hidden=s.total<5;$('gloria').textContent=n(s.gloria);
+ const income=(s.complete||s.ended?0:s.rate)+s.clogs*0.022;
+ $('income').textContent=income>0?'  (+'+d(income)+'/s)':'';
  $('clogRow').hidden=g.g_count(1)===0;$('clogs').textContent=n(s.clogs);$('clogDetails').textContent=s.clogs>0?'(+'+d(s.clogs*0.022)+' Gloria/s; alcuni si stappano)':'';
  $('meritRow').hidden=s.stage<6;$('merit').textContent=n(s.merit);$('meritRate').textContent=s.meritRate>0?' (+'+d(s.meritRate)+'/s)':'';
  if(lastStage!==s.stage){lastStage=s.stage;$('art').textContent=stages[s.stage].art;$('stageTitle').textContent=stages[s.stage].title;selectTab(tab);builtMap=-1;}
  $('art').hidden=s.total<1;
- $('stageTitle').hidden=s.stage===0;
- $('report').hidden=s.total===0;
- $('nav').hidden=s.stage===0;
- $('target').hidden=s.total<5||s.ended;$('target').textContent=s.complete?'Fronte completamente conquistato!':'Destinazione: '+stages[s.stage].zones[s.target];
- $('campaign').hidden=s.stage===0||s.ended;const percent=100*s.progress/s.cap;$('bar').textContent=bar(percent/100);$('bar').setAttribute('aria-valuenow',percent.toFixed(1));$('stageProgress').textContent=n(s.progress)+' / '+n(s.cap)+' WC ('+d(percent)+'%)';
+ $('stageTitle').hidden=s.total<12;
+ $('target').hidden=s.total<12||s.ended;$('target').textContent=s.complete?'Fronte completamente conquistato!':(s.stage>=2?'Destinazione manuale: ':'Destinazione: ')+stages[s.stage].zones[s.target];
+ $('campaign').hidden=s.total<25||s.ended;const percent=100*s.progress/s.cap;$('bar').textContent=bar(percent/100);$('bar').setAttribute('aria-valuenow',percent.toFixed(1));$('stageProgress').textContent=n(s.progress)+' / '+n(s.cap)+' WC ('+d(percent)+'%)';
  $('mainAction').hidden=s.ended;$('poop').disabled=s.complete;
- $('manualPower').textContent=s.total>=3?'+'+n(s.power)+' WC':'';
- $('auto').hidden=s.rate===0||s.ended;$('auto').textContent='L’esercito conquista '+d(s.rate)+' WC al secondo'+(s.complete?' (in attesa di un nuovo fronte).':'.');
+ $('manualPower').textContent=s.total>=12?'+'+n(s.power)+' WC':'';
+ $('auto').hidden=s.rate===0||s.ended;const activeRegions=stages[s.stage].zones.filter((_,i)=>g.g_zone_rate(s.stage,i)>0).length;$('auto').textContent='L’esercito conquista '+d(s.rate)+' WC al secondo'+(s.complete?' (in attesa di un nuovo fronte).':activeRegions>1?' in '+activeRegions+' territori contemporaneamente.':'.');
  const special=s.stage===6||s.stage===7&&s.complete||s.stage===8&&s.complete;
  $('special').hidden=!special||s.ended;
- $('deed').hidden=s.stage!==6;$('deed').disabled=s.gloria<2000;$('deed').textContent='Regala un rotolo al prossimo (+12 Merito · 2.000 Gloria)';
+ $('deed').hidden=s.stage!==6;$('deed').disabled=s.gloria<2000000;$('deed').textContent='Regala un rotolo al prossimo (+12 Merito · 2.000.000 Gloria)';
  $('heaven').hidden=s.stage!==6||!s.complete;$('heaven').disabled=s.merit<100;$('heaven').textContent='Apri la Porta del Paradiso ('+n(Math.min(100,s.merit))+'/100 Merito)';
- $('launch').hidden=s.stage!==7||!s.complete;$('launch').disabled=s.gloria<1000000;$('launch').textContent='Costruisci la nave interstellare (1.000.000 Gloria)';
+ $('launch').hidden=s.stage!==7||!s.complete;$('launch').disabled=s.gloria<1000000000;$('launch').textContent='Costruisci la nave interstellare (1.000.000.000 Gloria)';
  $('final').hidden=s.stage!==8||!s.complete;
  if(s.stage===6)$('specialText').textContent=s.complete?'Per andare oltre, servono 100 punti di Merito. Le buone azioni vengono ricompensate.':'Notizia dall’Inferno: chi si comporta bene ottiene Merito. Forse esiste un altro fronte...';
  else if(s.stage===7)$('specialText').textContent='Un segnale da oltre le stelle. Possiamo seguirlo costruendo una nave.';
  else if(s.stage===8)$('specialText').textContent='La porta senza insegna è socchiusa. Da oltre viene il rumore di un ultimo sciacquone.';
  $('ending').hidden=!s.ended;$('endingStats').textContent='WC conquistati: '+n(s.total)+' · Durata: '+Math.floor(s.seconds/3600)+'h '+Math.floor(s.seconds/60%60)+'m · Manuali: '+n(s.manual);
  $('footer').hidden=s.total<20;
- if(s.total>=3)renderUpgrades(s);
- if(s.stage===0){$('upgrades').hidden=s.total<3;}
+ const showWorkspace=workspaceUnlocked(s), showJournal=log.length>0;
+ $('game').classList.toggle('has-workspace',showWorkspace);
+ $('game').classList.toggle('has-chronicle',showJournal);
+ $('workspace').hidden=!showWorkspace;
+ $('journal').hidden=!showJournal;
+ $('nav').hidden=!mapUnlocked(s);
+ if(!mapUnlocked(s)&&tab==='map')selectTab('upgrades');
+ $('upgrades').hidden=!showWorkspace||tab!=='upgrades';
+ $('map').hidden=!showWorkspace||tab!=='map';
+ if(showWorkspace)renderUpgrades(s);
  if(tab==='map')renderMap(s);
 }
 async function initialize(){
  try{
-  const res=await fetch('game.wasm');if(!res.ok)throw new Error('Il motore non risponde.');
+  const res=await fetch('game.wasm?v=2.1');if(!res.ok)throw new Error('Il motore non risponde.');
   const result=await WebAssembly.instantiate(await res.arrayBuffer(),{});g=result.instance.exports;
   makeUpgrades();
   try{const saved=JSON.parse(localStorage.getItem(key));if(saved)applySave(saved,true);}catch{storageOK=false;}
@@ -251,7 +277,7 @@ async function initialize(){
   $('settingsToggle').addEventListener('click',()=>$('settings').hidden=!$('settings').hidden);
   $('export').addEventListener('click',()=>{tick();let blob=new Blob([JSON.stringify(snapshot())],{type:'application/json'});let url=URL.createObjectURL(blob);let a=document.createElement('a');a.href=url;a.download='vincere-la-guerra-salvataggio.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);});
   $('import').addEventListener('click',()=>$('inputSave').click());$('inputSave').addEventListener('change',async()=>{const file=$('inputSave').files[0];if(!file)return;try{const data=JSON.parse(await file.text());if(!valid(data))throw new Error();if(confirm('Sostituire la partita corrente con questo salvataggio?')){applySave(data,true);events(state());render();save();}}catch{alert('Il salvataggio non è valido.');}$('inputSave').value='';});
-  $('restart').addEventListener('click',()=>{if(!confirm('Sei sicuro? Tutte le conquiste verranno cancellate.'))return;g.g_reset();log=[];seen={};tab='front';mapSelected=0;followMap=true;lastStage=-1;builtMap=-1;builtOptions=-1;$('offline').hidden=true;$('report').hidden=true;$('settings').hidden=true;renderLog();lastTime=Date.now();render();save();});
+  $('restart').addEventListener('click',()=>{if(!confirm('Sei sicuro? Tutte le conquiste verranno cancellate.'))return;g.g_reset();log=[];seen={};tab='upgrades';mapSelected=0;followMap=true;lastStage=-1;builtMap=-1;builtOptions=-1;$('offline').hidden=true;$('settings').hidden=true;renderLog();lastTime=Date.now();render();save();});
   document.addEventListener('visibilitychange',()=>{tick();save()});window.addEventListener('pagehide',()=>{tick();save()});
   selectTab(tab);render();lastTime=Date.now();save();setInterval(tick,500);
  }catch(e){$('loading').textContent='Impossibile avviare il gioco. Ricarica la pagina da un server web. '+e.message;console.error(e);}

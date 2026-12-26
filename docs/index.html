@@ -4,14 +4,15 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vincere la guerra</title>
 <meta name="description" content="Un'avventura incrementale in cui le guerre si vincono seduti.">
-<link rel="stylesheet" href="style.css">
-<script type="module" src="game.js"></script>
+<link rel="stylesheet" href="style.css?v=2.1">
+<script type="module" src="game.js?v=2.1"></script>
 </head>
 <body>
 <main>
 <h1>Vincere la guerra</h1>
 <p id="loading">Sto cercando un bagno libero...</p>
 <div id="game" hidden>
+<section id="left" aria-label="Statistiche e fronte">
 <p id="counter"><strong>WC conquistati: <span id="total">0</span></strong></p>
 <div id="stats" hidden>
 <p id="gloriaRow" hidden>Gloria: <strong id="gloria">0</strong><span id="income"></span></p>
@@ -19,14 +20,7 @@
 <p id="meritRow" hidden>Merito: <strong id="merit">0</strong><span id="meritRate"></span></p>
 </div>
 <p id="offline" class="notice" role="status" hidden></p>
-<p id="report" role="status" aria-live="polite" hidden></p>
-<nav id="nav" aria-label="Sezioni" hidden>
-<button type="button" class="tab active" data-tab="front" aria-current="page">Fronte</button>
-<button type="button" class="tab" data-tab="upgrades">Potenziamenti</button>
-<button type="button" class="tab" data-tab="map">Mappa</button>
-<button type="button" class="tab" data-tab="journal">Cronaca</button>
-</nav>
-<div id="front" class="page">
+<div id="front">
 <p id="stageTitle" hidden></p>
 <pre id="art" class="art" aria-hidden="true" hidden></pre>
 <p id="target" hidden></p>
@@ -41,7 +35,13 @@
 </section>
 <div id="ending" hidden><hr><pre id="trophy" aria-hidden="true"></pre><h2>Hai vinto la guerra.</h2><p>Non una guerra. <em>La</em> guerra.</p><p id="endingStats"></p><p>L’ultima porta era quella di casa tua. L’universo intero era in coda per quel bagno. Un ultimo sciacquone. Finalmente, è libero.</p><p class="quiet">Grazie per aver combattuto seduto.</p></div>
 </div>
-<section id="upgrades" class="page" hidden><h2 id="upgradeHeading">Potenziamenti</h2><p id="upgradeIntro" class="quiet">Prima lo fai tu. Poi trovi qualcuno che lo fa al posto tuo.</p><div id="upgradeGroups"></div></section>
+</section>
+<section id="workspace" aria-label="Comando" hidden>
+<nav id="nav" aria-label="Sezioni" hidden>
+<button type="button" class="tab active" data-tab="upgrades" aria-current="page">Potenziamenti</button>
+<button type="button" class="tab" data-tab="map">Mappa</button>
+</nav>
+<section id="upgrades" class="page" hidden><h2 id="upgradeHeading">Potenziamenti</h2><div id="upgradeGroups"></div></section>
 <section id="map" class="page" hidden>
 <h2>Atlante dei WC</h2>
 <p><label for="mapStage">Fronte: </label><select id="mapStage"></select></p>
@@ -49,10 +49,14 @@
 <p id="mapLegend" class="quiet">[<span class="won">#</span>] conquistato · [<span class="activeZone">+</span>] in corso · [<span class="unstarted">.</span>] da visitare</p>
 <p class="quiet" id="mapHint">Seleziona un territorio libero per cambiare destinazione.</p>
 <div id="zoneList"></div>
+<p class="quiet" style="margin-top:12px">Quantità di WC stimate per il gioco.</p>
 </section>
-<section id="journal" class="page" hidden><h2>Cronaca</h2><ol id="logs"></ol></section>
+</section>
+<aside id="journal" hidden aria-label="Cronaca">
+<h2>Cronaca</h2><ul id="logs" aria-live="polite" aria-relevant="additions"></ul>
+</aside>
 <footer id="footer" hidden><span id="saveStatus">Salvataggio automatico</span> · <button class="linklike" id="settingsToggle" type="button">Partita</button>
-<div id="settings" hidden><p>La guerra continua anche quando chiudi questa pagina, fino a 24 ore di assenza. I nuovi fronti speciali richiedono il tuo intervento.</p><button id="export" type="button">Esporta salvataggio</button> <button id="import" type="button">Importa salvataggio</button> <input type="file" id="inputSave" accept=".json,application/json" hidden> <button id="restart" type="button">Ricomincia</button><p class="quiet">v0.1 · Rust / WebAssembly · Nessun account, nessun server.</p></div>
+<div id="settings" hidden><p>La guerra continua anche quando chiudi questa pagina, fino a 24 ore di assenza. I nuovi fronti speciali richiedono il tuo intervento.</p><button id="export" type="button">Esporta salvataggio</button> <button id="import" type="button">Importa salvataggio</button> <input type="file" id="inputSave" accept=".json,application/json" hidden> <button id="restart" type="button">Ricomincia</button><p class="quiet">v0.2 · Rust / WebAssembly · Nessun account, nessun server.</p></div>
 </footer>
 </div>
 <noscript>Per vincere la guerra devi abilitare JavaScript.</noscript>

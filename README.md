@@ -18,3 +18,12 @@ node test-wasm.mjs
 ```
 
 All game progress is stored locally in the player's browser. Export/import saves from the Partita menu (unlocked with the first city). Offline progression is capped at 24 hours per absence, and special new-front events require player input. All territory and toilet counts are fictional game balance values.
+
+## v0.2
+The first recruit unlocks at 12 toilets, followed by research at 60, fibres at 120, WhatsApp at 220 and mobility at 350. The front and counters stay on the left, upgrades and map occupy the centre, and the newest-first chronicle stays on the right. Older log messages become lighter.
+
+Territory sizes are game estimates, not measured WC counts. For Italy, the approximate resident counts in [ISTAT's 2024 regional census](https://www.istat.it/comunicato-territoriale/censimento-della-popolazione-dati-regionali-anno-2024/) were used as a starting point, with household, public/commercial and tourism capacity approximated (for example 100,000 WCs for Valle d'Aosta, with 122,532 inhabitants). Later fictional regions expand the scale further.
+
+Existing v0.1 saves keep their WC count, Gloria, purchased upgrades, and unlocked fronts. The size of the active front expands to the new estimate, reopening any unfinished territory; historically completed fronts remain marked as won.
+
+From the regional front onward, recruited units operate concurrently in every unfinished territory. They divide the automatic conquest rate equally and redistribute their effort as territories are conquered. The player independently chooses the destination of manual expeditions; the map displays the automatic rate for each territory.
